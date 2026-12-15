@@ -238,37 +238,6 @@ void Frontend::show_audio_info() {
 void Frontend::show_dma_info() {
   ImGui::Begin("DMA Info");
 
-  // ImGui::SeparatorText("DMA0");
-  // auto& ch0 = agb->dma_channels[0];
-  // ImGui::Text("SRC: %08X", ch0->src);
-  // ImGui::Text("DST: %08X", ch0->dst);
-  // ImGui::Text("INT SRC: %08X", ch0->internal_src);
-  // ImGui::Text("INT DST: %08X", ch0->internal_dst);
-  // ImGui::Text("ACTIVE: %01X", ch0->dmacnt_h.dma_enable ? 1 : 0);
-  // ImGui::Text("COND: %s %s", TIMING_MAP.at(static_cast<DMA_START_TIMING>(ch0->dmacnt_h.start_timing)).c_str(),
-  //             ch0->dmacnt_h.start_timing == DMA_START_TIMING::SPECIAL ? SPECIAL_COND_MAP.at(ch0->id).c_str() : "");
-  // ImGui::Text("repeat: %d", ch0->dmacnt_h.dma_repeat);
-  // ImGui::SeparatorText("DMA1");
-  // // ch0 = agb->dma_channels[1];
-  // ImGui::Text("SRC: %08X", ch0->src);
-  // ImGui::Text("DST: %08X", ch0->dst);
-  // ImGui::Text("INT SRC: %08X", ch0->internal_src);
-  // ImGui::Text("INT DST: %08X", ch0->internal_dst);
-  // ImGui::Text("ACTIVE: %01X", ch0->dmacnt_h.dma_enable ? 1 : 0);
-  // ImGui::Text("COND: %s %s", TIMING_MAP.at(static_cast<DMA_START_TIMING>(ch0->dmacnt_h.start_timing)).c_str(),
-  //             ch0->dmacnt_h.start_timing == DMA_START_TIMING::SPECIAL ? SPECIAL_COND_MAP.at(ch0->id).c_str() : "");
-  // ImGui::Text("repeat: %d", ch0->dmacnt_h.dma_repeat);
-  // ImGui::SeparatorText("DMA2");
-  // // ch0 = agb->dma_channels[2];
-  // ImGui::Text("SRC: %08X", ch0->src);
-  // ImGui::Text("DST: %08X", ch0->dst);
-  // ImGui::Text("INT SRC: %08X", ch0->internal_src);
-  // ImGui::Text("INT DST: %08X", ch0->internal_dst);
-  // ImGui::Text("ACTIVE: %01X", ch0->dmacnt_h.dma_enable ? 1 : 0);
-  // ImGui::Text("COND: %s %s", TIMING_MAP.at(static_cast<DMA_START_TIMING>(ch0->dmacnt_h.start_timing)).c_str(),
-  //             ch0->dmacnt_h.start_timing == DMA_START_TIMING::SPECIAL ? SPECIAL_COND_MAP.at(ch0->id).c_str() : "");
-  // ImGui::Text("repeat: %d", ch0->dmacnt_h.dma_repeat);
-
   if (ImGui::Button("SHOW DMA CHANNELS")) {
     for (auto& ch : agb->dma_channels) {
       fmt::println("ID: {}", ch.id);

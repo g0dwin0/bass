@@ -2240,8 +2240,6 @@ void ORR(ARM7TDMI* cpu, u32 opcode) {
 }
 
 void OP_MSR(ARM7TDMI* cpu, u32 opcode) {
-  // TODO: refactor, this is some 4AM code
-
   u32 immediate_amount        = opcode & 0xff;                   // used for transfers using immediate values
   u8 shift_amount             = (opcode & 0b111100000000) >> 8;  // immediate is rotated by this amount multiplied by two.
   bool I                      = (opcode & (1 << 25));
@@ -2293,7 +2291,7 @@ void OP_MSR(ARM7TDMI* cpu, u32 opcode) {
       break;
     }
 
-    case PSR::SPSR_MODE: {  // TODO: put this in handler functions, having this per case fully written out looks like dogshit
+    case PSR::SPSR_MODE: {
       // fmt::println("------ SPSR");
       switch (cpu->regs.CPSR.MODE_BIT) {
         case USER:

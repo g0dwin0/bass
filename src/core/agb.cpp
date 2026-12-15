@@ -27,20 +27,15 @@ AGB::AGB() {
   bus.ch2 = &dma_channels[2];
   bus.ch3 = &dma_channels[3];
 
-  // TODO: we already have access to the timer array, are the extra ones necessary?
   bus.tm0    = &timers[0];
   bus.tm1    = &timers[1];
   bus.tm2    = &timers[2];
   bus.tm3    = &timers[3];
   bus.timers = &timers;
-
-  // Scheduler::schedule(Scheduler::EventType::HBLANK_START, 1006);
-  // Scheduler::schedule(Scheduler::EventType::VBLANK, 197120);
 }
 
 void AGB::check_for_dma() {
   for (auto& ch : dma_channels) {
-    // if(ch.id == 0) fmt::println("ch: {}", ch.id);
     if (ch.enabled() && start_timing_cond_met(ch)) ch.process();
   }
 };
@@ -63,12 +58,6 @@ bool AGB::start_timing_cond_met(const DMAContext& ch) const {
   }
 }
 
-void AGB::tick_timers(u64 cycles) {
-  for (Timer& t : timers) {
-    t.tick(cycles);
-  }
-}
-
 void AGB::system_loop() {
   scheduler.schedule(Scheduler::EventType::HBLANK_START, 1006);
   scheduler.schedule(Scheduler::EventType::VBLANK, 197120);
@@ -78,7 +67,6 @@ void AGB::system_loop() {
 
     check_for_dma();
     scheduler.step(*this);
-    // tick_timers(cycles);
   }
 }
 
@@ -86,6 +74,5 @@ void AGB::step() {
   cpu.step();
 
   scheduler.step(*this);
-  // tick_timers(cycles);
   check_for_dma();
 }

@@ -24,7 +24,6 @@ int main(int argc, char** argv) {
 
   std::vector<u8> file = read_file(filename);
   agb.bus.pak->load_data(file);
-  // SDL_SetWindowTitle(f.window, std::format("bass | {}", agb.pak.info.game_title).c_str());
   std::thread system = std::thread(&AGB::system_loop, &agb);
 
   while (f.state.running) {

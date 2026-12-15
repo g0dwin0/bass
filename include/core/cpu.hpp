@@ -138,7 +138,6 @@ struct ARM7TDMI {
       return ARM_SOFTWARE_INTERRUPT;
     }
 
-    SPDLOG_DEBUG("[ARM7] failed to decode: {:#010x} PC: {:#010x}", instr.opcode, regs.);
     return nullptr;
   };
 
