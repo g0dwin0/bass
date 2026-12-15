@@ -22,14 +22,6 @@ cmake --build --preset release
 ./build/release/bass --file "/path/to/demo.gba"
 ```
 
-**Known build issue on GCC 13** — the cycle counter in the debugger uses a format specifier that GCC rejects with warnings treated as errors. To try the frontend locally on Linux, configure a separate build directory that keeps this warning visible.
-
-```sh
-cmake --preset release -B build/local -DCMAKE_CXX_FLAGS=-Wno-error=format
-cmake --build build/local --target bass
-./build/local/bass -f "/path/to/demo.gba"
-```
-
 ## Controls
 
 | GBA | Keyboard |
