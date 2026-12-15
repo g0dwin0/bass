@@ -7,30 +7,23 @@
 
 #include <cassert>
 #include <fstream>
-#include <iterator>
+#include <stdexcept>
 #include <vector>
 
 #include "common/defs.hpp"
 #include "spdlog/spdlog.h"
 
-inline std::vector<u8> read_file(std::string filename) {
-  std::ifstream file(filename.data(), std::ios::binary);
+inline std::vector<u8> read_file(const std::string& filename, size_t minimum, size_t maximum) {
+  std::ifstream file(filename, std::ios::binary | std::ios::ate);
+  if (!file) throw std::runtime_error("Cannot open " + filename);
 
-  if (!file.good()) {
-    fmt::println("failed to load file: {}", filename);
-    // assert(0 & "failed to load file");
-    assert(0);
+  const std::streamoff size = file.tellg();
+  if (size < 0 || static_cast<size_t>(size) < minimum || static_cast<size_t>(size) > maximum) {
+    throw std::runtime_error(fmt::format("Invalid size for {} ({} bytes, expected {} to {})", filename, size, minimum, maximum));
   }
 
-  file.unsetf(std::ios::skipws);
-  std::streampos fileSize;
-  file.seekg(0, std::ios::end);
-  fileSize = file.tellg();
-  file.seekg(0, std::ios::beg);
-  std::vector<u8> vec;
-  vec.reserve(fileSize);
-
-  vec.insert(vec.begin(), std::istream_iterator<u8>(file), std::istream_iterator<u8>());
-
-  return vec;
+  std::vector<u8> bytes(static_cast<size_t>(size));
+  file.seekg(0);
+  if (!file.read(reinterpret_cast<char*>(bytes.data()), size)) throw std::runtime_error("Cannot read " + filename);
+  return bytes;
 }

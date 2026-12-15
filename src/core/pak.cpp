@@ -6,9 +6,10 @@
 #include "flash.hpp"
 
 void Pak::load_data(std::vector<u8>& file_vector) {
+  if (file_vector.size() < sizeof(info.header_bytes) || file_vector.size() > data.size()) throw std::runtime_error("Invalid ROM size");
   std::memcpy(data.data(), file_vector.data(), file_vector.size());
 
-  for (size_t i = 0; i < 192; i++) {
+  for (size_t i = 0; i < sizeof(info.header_bytes); i++) {
     info.header_bytes[i] = file_vector.at(i);
   }
 
@@ -56,7 +57,7 @@ void Pak::load_save() {
   if (std::filesystem::exists(save_path)) {
     std::ifstream save(save_path, std::ios::binary);
 
-    auto save_vec = read_file(save_path);
+    auto save_vec = read_file(save_path, 1, SRAM.size());
 
     switch (info.cartridge_save_type) {
       case CartridgeType::EEPROM: {

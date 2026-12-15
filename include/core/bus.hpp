@@ -58,16 +58,7 @@ struct Bus {
 
   u32 bios_open_bus = 0;
 
-  Bus() : BIOS(0x4000), IWRAM(0x8000), EWRAM(0x40000), OAM(0x400), WAVE_RAM(0x20) {
-#ifndef SST_TEST_MODE
-    if (!std::filesystem::exists("./roms/magic.bin")) {
-      spdlog::error("Running this emulator requires a valid GBA BIOS. Rename your BIOS to magic.bin, and place it in the roms/ folder.");
-      assert(0);
-    }
-
-    BIOS = read_file("roms/magic.bin");
-#endif
-  }
+  Bus() : BIOS(0x4000), IWRAM(0x8000), EWRAM(0x40000), OAM(0x400), WAVE_RAM(0x20) {}
 
   std::shared_ptr<spdlog::logger> bus_logger = spdlog::stdout_color_mt("BUS");
   std::shared_ptr<spdlog::logger> mem_logger = spdlog::stdout_color_mt("MEM");

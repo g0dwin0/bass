@@ -45,7 +45,7 @@ struct Pak {
       addr += 2;
     }
   };
-  ~Pak() {
+  void save() {
     if (info.cartridge_save_type == CartridgeType::UNKNOWN) return;
 
     if (!std::filesystem::exists("./saves")) {

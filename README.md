@@ -14,7 +14,7 @@ These screenshots are from earlier builds. The numbers in the window titles are 
 
 Use CMake 3.28 or newer, Ninja, a C++23 compiler and the SDL3 platform dependencies. CMake downloads pinned versions of SDL3, Dear ImGui and spdlog. The [Linux build workflow](.github/workflows/build.yml) lists the Ubuntu packages.
 
-Run these commands from the repository root. Supply your own GBA BIOS at `roms/magic.bin` and pass the ROM path with `--file`.
+Run these commands from the repository root. Supply your own GBA BIOS at `roms/magic.bin` or specify its location with `--bios` and pass the ROM path with `--file`.
 
 ```sh
 cmake --preset release

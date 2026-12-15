@@ -6,24 +6,20 @@
 #include "common.hpp"
 #include "frontend/window.hpp"
 
-int handle_args(int& argc, char** argv, std::string& filename) {
-  CLI::App app{"", "bass"};
-  app.add_option("-f,--file", filename, "path to ROM")->required();
-
-  CLI11_PARSE(app, argc, argv);
-  return 0;
-}
-
-int main(int argc, char** argv) {
+int main(int argc, char** argv) try {
   spdlog::cfg::load_env_levels();
-  std::string filename = {};
-  handle_args(argc, argv, filename);
+  CLI::App app{"", "bass"};
+  std::string filename;
+  std::string bios = "roms/magic.bin";
+  app.add_option("-f,--file", filename, "path to ROM")->required();
+  app.add_option("--bios", bios, "path to GBA BIOS")->capture_default_str();
+  CLI11_PARSE(app, argc, argv);
 
-  AGB agb = {};
+  AGB agb{};
+  agb.bus.BIOS = read_file(bios, agb.bus.BIOS.size(), agb.bus.BIOS.size());
+  auto file    = read_file(filename, sizeof(agb.pak.info.header_bytes), MAX_ROM_SIZE);
+  agb.pak.load_data(file);
   Frontend f{&agb};
-
-  std::vector<u8> file = read_file(filename);
-  agb.bus.pak->load_data(file);
   std::thread system = std::thread(&AGB::system_loop, &agb);
 
   while (f.state.running) {
@@ -34,6 +30,10 @@ int main(int argc, char** argv) {
 
   agb.active = false;
   system.join();
+  agb.pak.save();
 
   return 0;
+} catch (const std::exception& error) {
+  spdlog::error("{}", error.what());
+  return 1;
 }
