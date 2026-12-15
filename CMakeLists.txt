@@ -46,10 +46,8 @@ if (NOT SDL3_FOUND)
     set(SDL_SHARED TRUE CACHE BOOL "Build SDL static lib")
     FetchContent_Declare(
             SDL
-            GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-            GIT_TAG main
-            GIT_SHALLOW TRUE
-            GIT_PROGRESS TRUE
+            URL https://codeload.github.com/libsdl-org/SDL/tar.gz/b3280307b6e1feaf0a0759c9c9e963dc795fb2eb
+            URL_HASH SHA256=6eeadf1fba1a8e7ed36f38057674ac0426492c4003ba9d361ee9c09d936260c7
     )
     message(STATUS "Fetching SDL3 (FetchContent)")
     FetchContent_MakeAvailable(SDL)
@@ -61,8 +59,8 @@ include(FetchContent)
 
 FetchContent_Declare(
         imgui
-        GIT_REPOSITORY https://github.com/ocornut/imgui.git
-        GIT_TAG docking
+        URL https://codeload.github.com/ocornut/imgui/tar.gz/a8b2df20604bc8a7cac4887d3c6b75e72c4742db
+        URL_HASH SHA256=2cb5360af3425978f2e5d90a99ddbf2c55cdff36efb8d07e1c194316669aa506
 )
 message(STATUS "Fetching ImGui (FetchContent)")
 
@@ -93,8 +91,8 @@ include(FetchContent)
 
 FetchContent_Declare(
         spdlog
-        GIT_REPOSITORY https://github.com/gabime/spdlog.git
-        GIT_TAG v1.15.3
+        URL https://codeload.github.com/gabime/spdlog/tar.gz/6fa36017cfd5731d617e1a934f0e5ea9c4445b13
+        URL_HASH SHA256=5097fb362e79a2bd7247beaf1f8377ed60e274fbe83a4b33e7b73383f0279022
 )
 
 FetchContent_MakeAvailable(spdlog)
