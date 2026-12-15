@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdlib>
 #include <ranges>
 #include <utility>
 
@@ -199,7 +200,7 @@ std::tuple<u16, u16> PPU::get_text_bg_offset(u8 bg_id) const {
     case 1: return {+display_fields.BG1HOFS.OFFSET, +display_fields.BG1VOFS.OFFSET};
     case 2: return {+display_fields.BG2HOFS.OFFSET, +display_fields.BG2VOFS.OFFSET};
     case 3: return {+display_fields.BG3HOFS.OFFSET, +display_fields.BG3VOFS.OFFSET};
-    default: assert(0);
+    default: std::abort();
   }
 }
 
@@ -210,7 +211,7 @@ std::tuple<u16, u16> PPU::get_render_offset(u8 screen_size) {
     case 1: return {512, 256};
     case 2: return {256, 512};
     case 3: return {512, 512};
-    default: assert(0);
+    default: std::abort();
   }
 }
 std::tuple<u8, u8> PPU::get_affine_bg_tile_sizes(u8 bg_id) {
@@ -219,7 +220,7 @@ std::tuple<u8, u8> PPU::get_affine_bg_tile_sizes(u8 bg_id) {
     case 1: return {32, 32};
     case 2: return {64, 64};
     case 3: return {128, 128};
-    default: assert(0);
+    default: std::abort();
   }
 }
 
@@ -283,7 +284,7 @@ inline u32 PPU::absolute_sbb(u8 bg, u8 map_x) const {
     case 1: return VRAM_BASE + ((display_fields.BG1CNT.SCREEN_BASE_BLOCK + map_x) * 0X800);
     case 2: return VRAM_BASE + ((display_fields.BG2CNT.SCREEN_BASE_BLOCK + map_x) * 0X800);
     case 3: return VRAM_BASE + ((display_fields.BG3CNT.SCREEN_BASE_BLOCK + map_x) * 0X800);
-    default: assert(0);
+    default: std::abort();
   }
 }
 inline u32 PPU::relative_cbb(const u8 bg_id) const {
@@ -292,7 +293,7 @@ inline u32 PPU::relative_cbb(const u8 bg_id) const {
     case 1: return display_fields.BG1CNT.CHAR_BASE_BLOCK * 0X4000;
     case 2: return display_fields.BG2CNT.CHAR_BASE_BLOCK * 0X4000;
     case 3: return display_fields.BG3CNT.CHAR_BASE_BLOCK * 0X4000;
-    default: assert(0);
+    default: std::abort();
   }
 }
 bool PPU::background_enabled(const u8 bg_id) const {
@@ -301,7 +302,7 @@ bool PPU::background_enabled(const u8 bg_id) const {
     case 1: return display_fields.DISPCNT.SCREEN_DISPLAY_BG1;
     case 2: return display_fields.DISPCNT.SCREEN_DISPLAY_BG2;
     case 3: return display_fields.DISPCNT.SCREEN_DISPLAY_BG3;
-    default: assert(0);
+    default: std::abort();
   }
 }
 void PPU::draw_backdrop_on_ly(const u8& LY) {
