@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <regex>
+#include <span>
 #include <vector>
 
 #include "common.hpp"
@@ -45,33 +46,7 @@ struct Pak {
       addr += 2;
     }
   };
-  void save() {
-    if (info.cartridge_save_type == CartridgeType::UNKNOWN) return;
-
-    if (!std::filesystem::exists("./saves")) {
-      if (!std::filesystem::create_directory("./saves")) {
-        spdlog::error("could not create save directory, will not save.");
-      }
-    }
-
-    std::ofstream save(fmt::format("saves/{:.4}.sav", info.game_code), std::ios::binary | std::ios::trunc);
-
-    std::ostream_iterator<u8> output_iterator(save);
-
-    switch (info.cartridge_save_type) {
-      case CartridgeType::EEPROM: {
-        save.write((char*)eeprom.data.data(), sizeof(u64) * eeprom.data.size());
-        break;
-      }
-      case CartridgeType::SRAM:
-      case CartridgeType::FLASH:
-      case CartridgeType::FLASH512:
-      case CartridgeType::FLASH1M: std::ranges::copy(SRAM, output_iterator); break;
-      default: assert(0);
-    }
-
-    save.close();
-  }
+  void save();
 
   std::shared_ptr<spdlog::logger> pak_logger = spdlog::stdout_color_mt("PAK");
 
@@ -121,6 +96,11 @@ struct Pak {
 
   void load_data(std::vector<u8>&);
   void log_cart_info() const;
-  void load_save();
   [[nodiscard]] CartridgeType get_cartridge_type() const;
+
+ private:
+  std::filesystem::path save_path;
+  size_t save_size = 0;
+  void load_save();
+  std::span<u8> save_bytes();
 };

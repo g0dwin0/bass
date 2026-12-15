@@ -30,4 +30,4 @@ the screenshots in the readme are from older builds. i haven't checked how far y
 - immediate, hblank and vblank dma are implemented. special dma isn't.
 - the timer tests cover the start delay, disabled timers and reloading on overflow.
 - audio is disabled.
-- back up your saves! eeprom saves aren't loaded yet and bass can overwrite them on exit.
+- eeprom saves are limited to 8 kib. keep a backup of your saves.

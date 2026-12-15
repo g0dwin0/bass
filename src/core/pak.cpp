@@ -51,28 +51,58 @@ void Pak::log_cart_info() const {
   pak_logger->info("CARTRIDGE SAVE TYPE: {}", cart_type_lookup_map.at(info.cartridge_save_type));
 }
 
+std::span<u8> Pak::save_bytes() {
+  if (info.cartridge_save_type == CartridgeType::EEPROM) {
+    return {reinterpret_cast<u8*>(eeprom.data.data()), eeprom.data.size() * sizeof(u64)};
+  }
+  return SRAM;
+}
+
 void Pak::load_save() {
-  std::string save_path = fmt::format("./saves/{:.4}.sav", info.game_code);
-  pak_logger->debug("save path: {}", save_path);
-  if (std::filesystem::exists(save_path)) {
-    std::ifstream save(save_path, std::ios::binary);
+  save_path.clear();
+  const auto type = info.cartridge_save_type;
+  if (type == CartridgeType::UNKNOWN) return;
 
-    auto save_vec = read_file(save_path, 1, SRAM.size());
+  const std::string code(info.game_code, GAME_CODE_LENGTH);
+  if (!std::regex_match(code, std::regex("[A-Za-z0-9]{4}"))) {
+    pak_logger->warn("Invalid cartridge code, saving disabled");
+    return;
+  }
 
-    switch (info.cartridge_save_type) {
-      case CartridgeType::EEPROM: {
-        // std::memcpy(eeprom.data.data(), save_vec.data(), save_vec.size());
-        break;
-      }
-      case CartridgeType::SRAM:
-      case CartridgeType::FLASH:
-      case CartridgeType::FLASH512:
-      case CartridgeType::FLASH1M: std::ranges::copy(save_vec, SRAM.begin()); break;
-
-      case CartridgeType::UNKNOWN: break;
+  const auto path = std::filesystem::path("saves") / (code + ".sav");
+  auto bytes      = save_bytes();
+  save_size       = bytes.size();
+  if (std::filesystem::exists(path)) {
+    const auto file        = read_file(path.string(), 1, bytes.size());
+    const bool small_sram  = type == CartridgeType::SRAM && file.size() == 0x8000;
+    const bool small_flash = (type == CartridgeType::FLASH || type == CartridgeType::FLASH512) && file.size() == 0x10000;
+    if (file.size() != bytes.size() && !small_sram && !small_flash) {
+      throw std::runtime_error("Unsupported save size for " + path.string());
     }
-    pak_logger->info("save file loaded");
-  } else {
-    pak_logger->info("no save file found");
+    std::ranges::copy(file, bytes.begin());
+    save_size = file.size();
+    pak_logger->info("Loaded {}", path.string());
+  }
+  save_path = path;
+}
+
+void Pak::save() {
+  if (save_path.empty()) return;
+  std::filesystem::create_directories(save_path.parent_path());
+  auto temp = save_path;
+  temp += ".tmp";
+  std::ofstream out(temp, std::ios::binary | std::ios::noreplace);
+  if (!out) throw std::runtime_error("Cannot create " + temp.string());
+  try {
+    out.exceptions(std::ios::failbit | std::ios::badbit);
+    out.write(reinterpret_cast<const char*>(save_bytes().data()), save_size);
+    out.close();
+    std::filesystem::rename(temp, save_path);
+  } catch (...) {
+    out.exceptions(std::ios::goodbit);
+    out.close();
+    std::error_code ignored;
+    std::filesystem::remove(temp, ignored);
+    throw;
   }
 }
