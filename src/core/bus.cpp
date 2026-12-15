@@ -1628,7 +1628,7 @@ void Bus::io_write(u32 address, u8 value) {
   }
 
   if (address >= 0x4000060 && address <= 0x40000A4) return;
-  // bus_logger->info("[IO WRITE] {} => {:#010x}", get_label(address), value);
+    // bus_logger->info("[IO WRITE] {} => {:#010x}", get_label(address), value);
 
 #endif
 }

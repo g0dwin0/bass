@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
   spdlog::cfg::load_env_levels();
   std::string filename = {};
   handle_args(argc, argv, filename);
-  
+
   AGB agb = {};
   Frontend f{&agb};
 

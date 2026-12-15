@@ -18,7 +18,7 @@ void EEPROMController::handle_write(u8 v) {
               idx--;
               selected_block |= bit << idx;
             }
-            
+
             eeprom_logger->trace("idx:{}", idx);
             assert(idx == 0);
 
@@ -49,7 +49,7 @@ void EEPROMController::handle_write(u8 v) {
       switch (submode) {
         case EEPROM_WRITE_SUB_MODE::WAIT_FOR_ADDRESS: {
           eeprom_logger->trace("submode: wait for address cmd bit vec sz: {}", cmd_bit_vec.size());
-         
+
           if (cmd_bit_vec.size() != ADDRESS_SIZE) return;
 
           selected_block = 0;
@@ -58,7 +58,7 @@ void EEPROMController::handle_write(u8 v) {
             idx--;
             selected_block |= bit << idx;
           }
-          
+
           selected_block &= 0x3ff;
 
           assert(idx == 0);
@@ -123,8 +123,6 @@ u8 EEPROMController::handle_read() {
     eeprom_logger->trace("skipped");
     return 0;
   }
-
-
 
   eeprom_logger->trace("getting data from selected block: {}", selected_block);
   eeprom_logger->trace("bits to read: {}", bits_to_read);

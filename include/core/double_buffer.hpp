@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "common/defs.hpp"
 
 struct DoubleBuffer {

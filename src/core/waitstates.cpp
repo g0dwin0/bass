@@ -1,7 +1,7 @@
-#include "bus.hpp"
-
 #include <cassert>
 #include <cstdlib>
+
+#include "bus.hpp"
 
 u8 Bus::get_rom_cycles_by_waitstate(const ACCESS_TYPE access_type, const WAITSTATE ws) const {
   switch (access_type) {

@@ -18,7 +18,9 @@ struct AGB {
 
   // Stopwatch stopwatch;
 
-  std::array<DMAContext, 4> dma_channels = {{{bus, 0}, {bus, 1}, {bus, 2}, {bus, 3}}};
+  std::array<DMAContext, 4> dma_channels = {
+      {{bus, 0}, {bus, 1}, {bus, 2}, {bus, 3}}
+  };
   std::array<Timer, 4> timers;
 
   std::atomic<bool> active = true;

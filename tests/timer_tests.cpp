@@ -1,6 +1,6 @@
-#include "timer.hpp"
-
 #include <cstdio>
+
+#include "timer.hpp"
 
 int main() {
   Timer timer;
@@ -11,7 +11,7 @@ int main() {
   }
 
   timer.ctrl.timer_start_stop = true;
-  timer.start_delay = 2;
+  timer.start_delay           = 2;
   timer.tick(2);
   if (timer.counter != 0 || timer.start_delay != 0) {
     std::fputs("Timer advanced during its start delay\n", stderr);
@@ -24,7 +24,7 @@ int main() {
     return 1;
   }
 
-  timer.counter = 0xFFFF;
+  timer.counter      = 0xFFFF;
   timer.reload_value = 0x1234;
   timer.tick(1);
   if (timer.counter != timer.reload_value) {

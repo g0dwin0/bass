@@ -10,10 +10,10 @@ struct Bus;
 struct Timer {
   Timer();
 
-  u64 start_delay  = 0;
+  u64 start_delay = 0;
   u16 start_value = 0;
-  bool use_delta = false;
-  
+  bool use_delta  = false;
+
   union {
     u16 v;
     struct {

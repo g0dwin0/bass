@@ -8,18 +8,18 @@
 #include "enums.hpp"
 #include "sched/sched.hpp"
 AGB::AGB() {
-  bus.pak        = &pak;
-  bus.cpu        = &cpu;
-  cpu.bus        = &bus;
-  bus.ppu        = &ppu;
-  ppu.bus        = &bus;
-  bus.apu        = &apu;
+  bus.pak = &pak;
+  bus.cpu = &cpu;
+  cpu.bus = &bus;
+  bus.ppu = &ppu;
+  ppu.bus = &bus;
+  bus.apu = &apu;
 
   pak.flash_controller.SRAM = &pak.SRAM;
 
   for (u8 i = 0; i < 4; i++) {
-    timers[i].id = i;
-    timers[i].bus   = &bus;
+    timers[i].id  = i;
+    timers[i].bus = &bus;
   }
 
   bus.ch0 = &dma_channels[0];

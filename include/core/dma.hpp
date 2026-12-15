@@ -74,10 +74,7 @@ struct DMAContext {
   DMACNT_L dmacnt_l = {};
   DMACNT_H dmacnt_h = {};
 
-  DMAContext(Bus& owner, u8 channel) : id(channel), bus(&owner) {
-    assert(id < 4);
-  };
-
+  DMAContext(Bus& owner, u8 channel) : id(channel), bus(&owner) { assert(id < 4); };
 
   std::shared_ptr<spdlog::logger> dma_logger = spdlog::stdout_color_mt(fmt::format("DMA{}", id));
 

@@ -19,9 +19,7 @@ const std::unordered_map<EEPROM_MODE, std::string> eeprom_str = {
     {         EEPROM_MODE::NONE,          "NONE"},
 };
 struct EEPROMController {
-  EEPROMController() : data(0x400) {
-    cmd_bit_vec.reserve(128);
-  }
+  EEPROMController() : data(0x400) { cmd_bit_vec.reserve(128); }
 
   std::shared_ptr<spdlog::logger> eeprom_logger = spdlog::stdout_color_mt("EEPROM");
 

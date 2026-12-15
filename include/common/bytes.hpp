@@ -1,6 +1,7 @@
 #pragma once
 #include <cassert>
 #include <type_traits>
+
 #include "defs.hpp"
 
 template <typename T>

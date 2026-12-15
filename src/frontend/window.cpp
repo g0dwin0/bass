@@ -461,7 +461,6 @@ void Frontend::show_blend_info() {
 void Frontend::show_ppu_info() {
   ImGui::Begin("PPU INFO", &state.cpu_info_open, 0);
 
-
   ImGui::Text("BG0 PRIORITY: %d", agb->ppu.display_fields.BG0CNT.BG_PRIORITY);
   ImGui::Text("BG0 CHAR_BASE_BLOCK: %d", agb->ppu.display_fields.BG0CNT.CHAR_BASE_BLOCK);
   ImGui::Text("BG0 MOSAIC: %d", agb->ppu.display_fields.BG0CNT.MOSAIC);
@@ -663,7 +662,6 @@ void Frontend::render_frame() {
   show_tiles();
   show_backgrounds();
   show_viewport();
-
 
   ImGui::Render();
   SDL_SetRenderScale(renderer, state.io->DisplayFramebufferScale.x, state.io->DisplayFramebufferScale.y);
