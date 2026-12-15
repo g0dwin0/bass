@@ -123,3 +123,8 @@ target_link_libraries(bass PRIVATE bass-core imgui bass-options)
 
 enable_testing()
 add_custom_target(bass-tests)
+
+add_executable(bass-timer-tests EXCLUDE_FROM_ALL tests/timer_tests.cpp)
+target_link_libraries(bass-timer-tests PRIVATE bass-core bass-options)
+add_dependencies(bass-tests bass-timer-tests)
+add_test(NAME hardware.timer COMMAND bass-timer-tests)
