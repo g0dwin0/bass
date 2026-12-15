@@ -24,32 +24,7 @@ u8 Bus::read8(u32 address, ACCESS_TYPE access_type) {
   tick_timers(1);
   // u8 word_alignment_offset = (address & 3);
 #ifdef SST_TEST_MODE
-  // TODO: make a separate function for these
-  fmt::println("requested [8] read at {:#010x}", address);
-  for (auto& transaction : transactions) {
-    if (transaction.size == 2 && transaction.kind != WRITE && (transaction.addr == address + 1 || transaction.addr == address)) {
-      transaction.accessed = true;
-      fmt::println("misaligned READ8 -- SST");
-      fmt::println("{:#010X} -> {:#010X}", address, transaction.data >> ((transaction.addr % 2) * 8));
-      return transaction.data >> ((transaction.addr % 2) * 8);
-    }
-
-    if (transaction.size != 1 && transaction.kind != WRITE) continue;
-
-    fmt::println("[R8] {:#010x} -> {:#010x}", address, transaction.data);
-
-    if (address == transaction.addr) {
-      transaction.accessed = true;
-      fmt::println("returning: {:#010x}", transaction.data);
-      return transaction.data;
-    }
-
-    if (address == transaction.base_addr) {
-      return transaction.opcode;
-    }
-  }
-
-  return address;
+  return sst_access(address, 1);
 #else
   u32 v = 0x0;
 
@@ -165,23 +140,7 @@ u16 Bus::read16(u32 address, ACCESS_TYPE access_type) {
   address = align(address, HALFWORD);
 
 #ifdef SST_TEST_MODE
-  fmt::println("requested [16] read at {:#010x}", address);
-  for (auto& transaction : transactions) {
-    if (transaction.size != 2 && transaction.kind != WRITE) continue;
-
-    // if (address == align(transaction.addr, HALFWORD)) {
-    fmt::println("[R16] {:#010x} -> {:#010x}", address, transaction.data);
-    transaction.accessed = true;
-    return transaction.data;
-    // }
-
-    if (address == transaction.base_addr) {
-      return transaction.opcode;
-    }
-  }
-
-  return address;
-
+  return sst_access(address, 2);
 #else
   // fmt::println("[R16] {:#010x}", address);
   u32 v = 0;
@@ -321,24 +280,7 @@ u32 Bus::read32(u32 address, [[gnu::unused]] ACCESS_TYPE access_type) {
   address = align(address, WORD);
 
 #ifdef SST_TEST_MODE
-  fmt::println("requested [32] read at {:#010x}", address);
-  for (auto& transaction : transactions) {
-    if (transaction.accessed) continue;
-    if (transaction.size != 4 && transaction.kind != WRITE) continue;
-
-    if (address == align(transaction.addr, WORD)) {
-      fmt::println("[R32] [TX_ID: {}] {:#010x} -> {:#010x}", transaction.id, address, transaction.data);
-
-      transaction.accessed = true;
-      return transaction.data;
-    }
-
-    if (address == transaction.base_addr) {
-      return transaction.opcode;
-    }
-  }
-  return address;
-
+  return sst_access(address, 4);
 #else
 
   u32 v = 0;
@@ -450,14 +392,7 @@ u32 Bus::read32(u32 address, [[gnu::unused]] ACCESS_TYPE access_type) {
 
 void Bus::write8(u32 address, u8 value) {
 #ifdef SST_TEST_MODE
-  fmt::println("write [8] at {:#010x} -> {:#010x}", address, value);
-  for (auto& transaction : transactions) {
-    if (transaction.size != 1 || transaction.kind != WRITE) continue;
-    if (address == transaction.addr && value == transaction.data) {
-      transaction.accessed = true;
-    }
-  }
-  return;
+  sst_access(address, 1, value);
 #else
   cycles_elapsed += 1;
   tick_timers(1);
@@ -530,23 +465,7 @@ void Bus::write16(u32 address, u16 value) {
   cycles_elapsed += 1;
   tick_timers(1);
 #ifdef SST_TEST_MODE
-  bus_logger->debug("write [16] at {:#010x} -> {:#010x}", address, value);
-  fmt::println("write [16] at {:#010x} -> {:#010x}", address, value);
-  // #ifdef SST_TEST_MODE
-  for (auto& transaction : transactions) {
-    if (transaction.size != 2 || transaction.kind != WRITE) continue;
-    u32 aligned_tx_addr = align(transaction.addr, HALFWORD);
-    if (address == aligned_tx_addr && value == transaction.data) {
-      fmt::println("valid write");
-      transaction.accessed = true;
-      return;
-    }
-  }
-
-  fmt::println("write not in list: {:#010X}", address);
-  // transaction.print();
-  exit(-1);
-  return;
+  sst_access(address, 2, value);
 #else
 
   switch ((REGION)(address >> 24)) {
@@ -627,24 +546,7 @@ void Bus::write32(u32 address, u32 value) {
   tick_timers(1);
 
 #ifdef SST_TEST_MODE
-  fmt::println("write [32] at {:#010x} -> {:#010x}", address, value);
-  for (auto& transaction : transactions) {
-    if (transaction.size != 4 || transaction.kind != WRITE) continue;
-
-    u32 aligned_tx_addr = align(transaction.addr, WORD);
-    if (address == aligned_tx_addr && value == transaction.data) {
-      fmt::println("[W32] [TX_ID: {}] {:#010x} -> {:#010x}", transaction.id, address, transaction.data);
-
-      transaction.accessed = true;
-      return;
-    }
-  }
-
-  fmt::println("write not in list");
-  // transaction.print();
-  exit(-1);
-
-  return;
+  sst_access(address, 4, value);
 #else
 
   switch ((REGION)(address >> 24)) {

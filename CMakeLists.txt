@@ -128,3 +128,12 @@ add_executable(bass-timer-tests EXCLUDE_FROM_ALL tests/timer_tests.cpp)
 target_link_libraries(bass-timer-tests PRIVATE bass-core bass-options)
 add_dependencies(bass-tests bass-timer-tests)
 add_test(NAME hardware.timer COMMAND bass-timer-tests)
+
+# Use the upstream binary vectors directly, without a BIOS or JSON conversion.
+set(BASS_SST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tests/v1" CACHE PATH "SingleStepTests/ARM7TDMI v1 directory")
+add_executable(bass-sst EXCLUDE_FROM_ALL tests/sst_tests.cpp ${CORE_SOURCES})
+target_compile_definitions(bass-sst PRIVATE SST_TEST_MODE)
+target_include_directories(bass-sst PRIVATE include include/core lib)
+target_link_libraries(bass-sst PRIVATE SDL3::SDL3 spdlog)
+add_dependencies(bass-tests bass-sst)
+add_test(NAME cpu.single_step COMMAND bass-sst "${BASS_SST_DIR}")

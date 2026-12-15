@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "apu.hpp"
 #include "common.hpp"
 #include "common/defs.hpp"
@@ -49,17 +51,23 @@ struct Bus {
   std::vector<u8> EWRAM;
   std::vector<u8> OAM;
   std::vector<u8> WAVE_RAM;
+#ifdef SST_TEST_MODE
   std::vector<Transaction> transactions;
+  size_t next_transaction = 0;
+  u32 sst_access(u32 address, u8 size, std::optional<u32> write = std::nullopt);
+#endif
 
   u32 bios_open_bus = 0;
 
   Bus() : BIOS(0x4000), IWRAM(0x8000), EWRAM(0x40000), OAM(0x400), WAVE_RAM(0x20) {
+#ifndef SST_TEST_MODE
     if (!std::filesystem::exists("./roms/magic.bin")) {
       spdlog::error("Running this emulator requires a valid GBA BIOS. Rename your BIOS to magic.bin, and place it in the roms/ folder.");
       assert(0);
     }
 
     BIOS = read_file("roms/magic.bin");
+#endif
     bus_logger->set_level(spdlog::level::debug);
     mem_logger->set_level(spdlog::level::debug);
   }
