@@ -16,3 +16,6 @@ jobs:
           sudo apt-get install -y ninja-build libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev
       - run: cmake --preset release
       - run: cmake --build --preset release --parallel 2
+      - run: ./build/release/bass --help
+      - run: cmake --build build/release --target bass-timer-tests bass-core-tests --parallel 2
+      - run: ctest --preset tests -R '^(hardware|core)\.'

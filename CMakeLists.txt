@@ -140,3 +140,9 @@ add_test(NAME cpu.single_step COMMAND bass-sst "${BASS_SST_DIR}")
 
 add_executable(bass-bench EXCLUDE_FROM_ALL benchmarks/dispatch.cpp)
 target_link_libraries(bass-bench PRIVATE bass-core bass-options)
+
+add_executable(bass-core-tests EXCLUDE_FROM_ALL tests/core_tests.cpp)
+target_link_libraries(bass-core-tests PRIVATE bass-core bass-options)
+add_dependencies(bass-tests bass-core-tests)
+add_test(NAME core.frames_and_saves COMMAND bass-core-tests)
+set_tests_properties(core.frames_and_saves PROPERTIES TIMEOUT 60)

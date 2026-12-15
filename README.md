@@ -45,7 +45,7 @@ cmake --build --preset tests
 ctest --preset tests
 ```
 
-The [CPU reference run](docs/accuracy.md) matched 2,089,999 of 2,250,000 cases. To run just the timer checks, use `ctest --preset tests -R hardware.timer`.
+The [CPU reference run](docs/accuracy.md) matched 2,089,999 of 2,250,000 cases. To run the BIOS-free timer, frame and save checks without the external vectors, use `ctest --preset tests -R "^(hardware|core)\."`.
 
 ## Limitations
 
