@@ -2,7 +2,6 @@
 
 #include "bus.hpp"
 #include "common.hpp"
-#include "frontend/window.hpp"
 
 static constexpr i32 SAMPLE_RATE = 350;
 

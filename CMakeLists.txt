@@ -2,10 +2,12 @@ cmake_minimum_required(VERSION 3.28)
 project(bass CXX)
 set(CMAKE_CXX_STANDARD 23)
 
-file(GLOB_RECURSE SOURCES src/*.cpp)
-file(GLOB_RECURSE HEADERS include/*.hpp include/common/*.hpp include/core/*.hpp include/frontend/*.hpp)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS})
+file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS src/core/*.cpp)
+add_library(bass-core STATIC ${CORE_SOURCES})
+target_include_directories(bass-core PUBLIC include include/core lib)
+add_executable(bass src/main.cpp src/frontend/window.cpp)
+add_library(bass-options INTERFACE)
 
 add_custom_target(version
         ${CMAKE_COMMAND} -D SRC=${CMAKE_SOURCE_DIR}/include/core/version.h.in
@@ -18,12 +20,12 @@ target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 
 if (UNIX)
-    target_compile_options(${PROJECT_NAME} PRIVATE
+    target_compile_options(bass-options INTERFACE
             -g -std=c++23 -Werror -Wextra -Wall -Wconversion
             -fconstexpr-depth=999999999 -Wno-sign-conversion -Wno-float-conversion
     )
     if (CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang)$")
-        target_compile_options(${PROJECT_NAME} PRIVATE
+        target_compile_options(bass-options INTERFACE
                 -Wno-implicit-int-conversion -Wno-implicit-int-float-conversion
                 -Wno-shorten-64-to-32
         )
@@ -32,13 +34,11 @@ if (UNIX)
         target_link_options(${PROJECT_NAME} PRIVATE -rdynamic)
     endif ()
 elseif (WIN32)
-    target_compile_options(${PROJECT_NAME} PRIVATE
+    target_compile_options(bass-options INTERFACE
             /utf-8 /std:c++23 /SUBSYSTEM:WINDOWS
     )
 endif ()
 
-
-target_include_directories(${PROJECT_NAME} PRIVATE include include/core lib/ lib/imgui lib/imgui/backends)
 
 
 if (NOT SDL3_FOUND)
@@ -118,4 +118,5 @@ set(CMAKE_EXE_LINKER_FLAGS_RELWITHASSERTS "${CMAKE_EXE_LINKER_FLAGS_RELEASE}")
 set(CMAKE_SHARED_LINKER_FLAGS_RELWITHASSERTS "${CMAKE_SHARED_LINKER_FLAGS_RELEASE}")
 
 
-target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 imgui spdlog)
+target_link_libraries(bass-core PUBLIC SDL3::SDL3 spdlog PRIVATE bass-options)
+target_link_libraries(bass PRIVATE bass-core imgui bass-options)
