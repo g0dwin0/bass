@@ -120,3 +120,6 @@ set(CMAKE_SHARED_LINKER_FLAGS_RELWITHASSERTS "${CMAKE_SHARED_LINKER_FLAGS_RELEAS
 
 target_link_libraries(bass-core PUBLIC SDL3::SDL3 spdlog PRIVATE bass-options)
 target_link_libraries(bass PRIVATE bass-core imgui bass-options)
+
+enable_testing()
+add_custom_target(bass-tests)

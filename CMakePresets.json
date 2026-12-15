@@ -20,6 +20,15 @@
   ],
   "buildPresets": [
     { "name": "debug", "configurePreset": "debug", "targets": ["bass"] },
-    { "name": "release", "configurePreset": "release", "targets": ["bass"] }
+    { "name": "release", "configurePreset": "release", "targets": ["bass"] },
+    { "name": "tests", "configurePreset": "release", "targets": ["bass-tests"] }
+  ],
+  "testPresets": [
+    {
+      "name": "tests",
+      "configurePreset": "release",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    }
   ]
 }
