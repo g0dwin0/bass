@@ -5,9 +5,11 @@
 #include "core/dma.hpp"
 #include "core/pak.hpp"
 #include "core/ppu.hpp"
+#include "sched/sched.hpp"
 #include "timer.hpp"
 
 struct AGB {
+  Scheduler scheduler;
   ARM7TDMI cpu = {};
   PPU ppu      = {};
   Bus bus      = {};

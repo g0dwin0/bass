@@ -14,7 +14,6 @@ AGB::AGB() {
   bus.ppu        = &ppu;
   ppu.bus        = &bus;
   bus.apu        = &apu;
-  Scheduler::agb = this;
 
   pak.flash_controller.SRAM = &pak.SRAM;
 
@@ -71,26 +70,22 @@ void AGB::tick_timers(u64 cycles) {
 }
 
 void AGB::system_loop() {
-  Scheduler::schedule(Scheduler::EventType::HBLANK_START, 1006);
-  Scheduler::schedule(Scheduler::EventType::VBLANK, 197120);
+  scheduler.schedule(Scheduler::EventType::HBLANK_START, 1006);
+  scheduler.schedule(Scheduler::EventType::VBLANK, 197120);
 
   while (active) {
-    u32 cycles = 0;
-
-    cycles += cpu.step();
+    cpu.step();
 
     check_for_dma();
-    Scheduler::step(cycles);
+    scheduler.step(*this);
     // tick_timers(cycles);
   }
 }
 
 void AGB::step() {
-  u32 cycles = 0;
+  cpu.step();
 
-  cycles += cpu.step();
-
-  Scheduler::step(cycles);
+  scheduler.step(*this);
   // tick_timers(cycles);
   check_for_dma();
 }

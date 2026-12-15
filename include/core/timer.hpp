@@ -33,7 +33,7 @@ struct Timer {
   u16 counter      = 0;
   u16 reload_value = 0;
 
-  void tick(u64 cycles);
+  void tick(u64 cycles, u64 cycles_elapsed = 0);
   void reload_counter();
   [[nodiscard]] u16 get_divider_val() const;
 

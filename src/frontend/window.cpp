@@ -6,7 +6,6 @@
 
 #include "SDL3/SDL_dialog.h"
 #include "SDL3/SDL_render.h"
-#include "common/stopwatch.hpp"
 #include "cpu.hpp"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
@@ -352,7 +351,7 @@ void Frontend::show_cpu_info() {
 
   ImGui::Text("CPU MODE: %s", agb->cpu.regs.CPSR.STATE_BIT ? "THUMB" : "ARM");
   ImGui::Text("OPERATING MODE: %s", mode_map.at(agb->cpu.regs.CPSR.MODE_BIT).c_str());
-  ImGui::Text("CYCLES ELAPSED: %llu", cycles_elapsed);
+  ImGui::Text("CYCLES ELAPSED: %llu", agb->bus.cycles_elapsed);
 
   ImGui::EndDisabled();
 
@@ -462,7 +461,6 @@ void Frontend::show_blend_info() {
 void Frontend::show_ppu_info() {
   ImGui::Begin("PPU INFO", &state.cpu_info_open, 0);
 
-  // ImGui::Text("FPS: %.2f", (1 / agb->stopwatch.duration.count()) * 1000.0f);
 
   ImGui::Text("BG0 PRIORITY: %d", agb->ppu.display_fields.BG0CNT.BG_PRIORITY);
   ImGui::Text("BG0 CHAR_BASE_BLOCK: %d", agb->ppu.display_fields.BG0CNT.CHAR_BASE_BLOCK);
@@ -666,7 +664,6 @@ void Frontend::render_frame() {
   show_backgrounds();
   show_viewport();
 
-  // SDL_SetWindowTitle(window, fmt::format("{}fps", 1000 / Stopwatch::duration.count()).c_str());
 
   ImGui::Render();
   SDL_SetRenderScale(renderer, state.io->DisplayFramebufferScale.x, state.io->DisplayFramebufferScale.y);

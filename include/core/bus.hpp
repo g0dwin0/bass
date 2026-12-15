@@ -18,11 +18,10 @@ struct DMAContext;
 #include "dma.hpp"
 struct ARM7TDMI;
 
-inline u64 cycles_elapsed;
-
 enum class ACCESS_TYPE { SEQUENTIAL, NON_SEQUENTIAL };
 enum class WAITSTATE { WS0, WS1, WS2 };
 struct Bus {
+  u64 cycles_elapsed = 0;
   enum class REGION : u8 {
     BIOS           = 0x0,
     EWRAM          = 0x2,
@@ -84,7 +83,7 @@ struct Bus {
 
   void tick_timers(const u64 cycles) {
     for (Timer& t : *timers) {
-      t.tick(cycles);
+      t.tick(cycles, cycles_elapsed);
     }
   }
 

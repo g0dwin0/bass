@@ -8,7 +8,7 @@
 Timer::Timer() { ctrl.prescaler = F_1; }
 void Timer::reload_counter() { counter = reload_value; }
 
-void Timer::tick(const u64 cycles) {
+void Timer::tick(const u64 cycles, const u64 cycles_elapsed) {
   if (!ctrl.timer_start_stop) return;
   for (u64 i = 0; i < cycles; i++) {
     if (start_delay != 0) {
