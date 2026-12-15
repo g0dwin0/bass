@@ -1,2 +1,2 @@
-#pragma
+#pragma once
 #define SOFTWARE_VERSION "@BASS_VERSION@"

@@ -9,11 +9,12 @@ add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS})
 
 add_custom_target(version
         ${CMAKE_COMMAND} -D SRC=${CMAKE_SOURCE_DIR}/include/core/version.h.in
-        -D DST=${CMAKE_SOURCE_DIR}/include/core/version.h
+        -D DST=${CMAKE_CURRENT_BINARY_DIR}/generated/core/version.h
         -P ${CMAKE_SOURCE_DIR}/GenerateVersion.cmake
 )
 
 add_dependencies(${PROJECT_NAME} version)
+target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 
 if (UNIX)
