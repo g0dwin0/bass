@@ -152,7 +152,7 @@ u16 Bus::read16(u32 address, ACCESS_TYPE access_type) {
       }
       if (cpu->regs.r[15] > 0x00003FFF) {
         // v = bios_open_bus >> ((address & 2) * 8);
-        fmt::println("[16] {:#010x} - {:#010x}", address, bios_open_bus);
+        bus_logger->trace("[16] {:#010x} - {:#010x}", address, bios_open_bus);
 
         switch (word_alignment_offset) {
           case 0: {
@@ -416,7 +416,7 @@ void Bus::write8(u32 address, u8 value) {
     }
 
     case REGION::BG_OBJ_PALETTE: {
-      fmt::println("{:#010X} -- {:#010X}", address, value);
+      bus_logger->trace("Palette write {:#010X} = {:#04X}", address, value);
       *(u16*)&ppu->PALETTE_RAM.at((address % 0x400) & ~1) = value * 0x101;
 
       return;
@@ -1004,7 +1004,7 @@ void Bus::io_write(u32 address, u8 value) {
       auto new_mapping_mode = ppu->display_fields.DISPCNT.OBJ_CHAR_VRAM_MAPPING;
 
       ppu->state.mapping_mode_changed = old_mapping_mode != new_mapping_mode;
-      if (ppu->state.mapping_mode_changed) fmt::println("mode changed");
+      if (ppu->state.mapping_mode_changed) bus_logger->debug("Display mapping mode changed");
 
       // bus_logger->debug("NEW DISPCNT: {:#010x}", ppu->display_fields.DISPCNT.v);
       break;

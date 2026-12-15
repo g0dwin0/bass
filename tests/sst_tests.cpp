@@ -113,11 +113,6 @@ int main(int argc, char** argv) try {
   if (files.empty()) throw std::runtime_error("No ARM7TDMI .json.bin files found");
   std::ranges::sort(files);
   spdlog::set_level(spdlog::level::off);
-#ifdef _WIN32
-  if (!std::freopen("NUL", "w", stdout)) throw std::runtime_error("Cannot redirect trace output");
-#else
-  if (!std::freopen("/dev/null", "w", stdout)) throw std::runtime_error("Cannot redirect trace output");
-#endif
   AGB agb{};
   size_t total = 0, failed = 0;
   for (const auto& file : files) {

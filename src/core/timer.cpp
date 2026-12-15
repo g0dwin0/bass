@@ -4,7 +4,6 @@
 
 #include "bus.hpp"
 #include "enums.hpp"
-#include "spdlog/fmt/bundled/base.h"
 
 static u8 timer_id = 0;
 Timer::Timer() {
@@ -12,7 +11,6 @@ Timer::Timer() {
   counter        = 0;
   reload_value   = 0;
   ctrl.prescaler = F_1;
-  fmt::println("created timer {}", id);
 }
 void Timer::reload_counter() { counter = reload_value; }
 

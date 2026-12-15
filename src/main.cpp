@@ -1,4 +1,4 @@
-#include <format>
+#include <spdlog/cfg/env.h>
 
 #include "agb.hpp"
 #include "bus.hpp"
@@ -15,6 +15,7 @@ int handle_args(int& argc, char** argv, std::string& filename) {
 }
 
 int main(int argc, char** argv) {
+  spdlog::cfg::load_env_levels();
   std::string filename = {};
   handle_args(argc, argv, filename);
   

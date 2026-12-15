@@ -223,7 +223,6 @@ void THUMB_SIGN_EXTENDED_LOAD_STORE_REG_OFFSET(ARM7TDMI* cpu, u32 opcode) {
       // fmt::println("LDRH");
       address += register_offset;
       u32 value = cpu->bus->read16(address);
-      if (address == 0x030000b1) fmt::println("address: {:#010x} - value: {:#010x} - {:#010x}", address, value, std::rotr(value, (address & 1) * 8));
 
       cpu->regs.get_reg(Rd) = std::rotr(value, (address & 1) * 8);
       break;
@@ -725,7 +724,7 @@ void ARM_SWAP(ARM7TDMI* cpu, u32 x) {
   u8 Rd  = (x >> 12) & 0xF;
   u8 Rm  = x & 0xF;
 
-  spdlog::info("[HANDLER] called SWAP handler -- opcode: {:#08x}", x);
+  cpu->cpu_logger->trace("SWP opcode {:#08x}", x);
   u32 swap_value = cpu->regs.get_reg(Rm);
   u32 address    = cpu->regs.get_reg(Rn);
 
@@ -1907,7 +1906,6 @@ void RSC(ARM7TDMI* cpu, u32 opcode) {
   }
 }
 void LDR(ARM7TDMI* cpu, u32 opcode, bool pc_relative) {
-  if (opcode == 0x00006001) fmt::println("hit");
   bool I                   = opcode & (1 << 25);
   bool P                   = opcode & (1 << 24);
   bool U                   = opcode & (1 << 23);
@@ -2554,7 +2552,6 @@ void STM(ARM7TDMI* cpu, u32 opcode, bool lr_bit, bool thumb_load_store) {  // RE
       cpu->regs.get_reg(Rn) = base_address;
     }
 
-    fmt::println("done?");
     return;
   }
 

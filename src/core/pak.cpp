@@ -52,7 +52,7 @@ void Pak::log_cart_info() const {
 
 void Pak::load_save() {
   std::string save_path = fmt::format("./saves/{:.4}.sav", info.game_code);
-  fmt::println("save path: {}", save_path);
+  pak_logger->debug("save path: {}", save_path);
   if (std::filesystem::exists(save_path)) {
     std::ifstream save(save_path, std::ios::binary);
 
@@ -70,8 +70,8 @@ void Pak::load_save() {
 
       case CartridgeType::UNKNOWN: break;
     }
-    spdlog::info("save file loaded");
+    pak_logger->info("save file loaded");
   } else {
-    spdlog::info("no save file found");
+    pak_logger->info("no save file found");
   }
 }

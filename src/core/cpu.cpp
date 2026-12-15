@@ -13,7 +13,6 @@
 #include "registers.hpp"
 
 ARM7TDMI::ARM7TDMI() {
-  cpu_logger->set_level(spdlog::level::trace);
   regs.r[15] = 0x08000000;
   // regs.r[15] = 0;
 }
@@ -123,7 +122,7 @@ u32 ARM7TDMI::step() {
   // u8 tmp = 0;
 
   if (regs.r[15] != align_by_current_mode(regs.r[15])) {
-    fmt::println("something left PC unaligned -- addr: {:#010x}", regs.r[15]);
+    cpu_logger->error("Unaligned PC {:#010x}", regs.r[15]);
     exit(-1);
     assert(0);
   }
@@ -165,11 +164,10 @@ void ARM7TDMI::execute(u32 opcode) {
     func           = thumb_funcs[shifted_opcode];
   }
 
-  if (func == nullptr) spdlog::warn("could not resolve, opcode: {:#08X} - s: {:#08X}", opcode, shifted_opcode);
   if (!check_condition(static_cast<Condition>(opcode >> 28)) && regs.CPSR.STATE_BIT == ARM_MODE) return;
 
   if (func == nullptr) {
-    fmt::println("could not execute instruction {:#010X}", opcode);
+    cpu_logger->warn("Unhandled opcode {:#010X}", opcode);
     // assert(0);
     return;
   }

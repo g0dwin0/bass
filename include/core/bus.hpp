@@ -68,8 +68,6 @@ struct Bus {
 
     BIOS = read_file("roms/magic.bin");
 #endif
-    bus_logger->set_level(spdlog::level::debug);
-    mem_logger->set_level(spdlog::level::debug);
   }
 
   std::shared_ptr<spdlog::logger> bus_logger = spdlog::stdout_color_mt("BUS");
