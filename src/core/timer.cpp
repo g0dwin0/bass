@@ -5,13 +5,7 @@
 #include "bus.hpp"
 #include "enums.hpp"
 
-static u8 timer_id = 0;
-Timer::Timer() {
-  id             = timer_id++;
-  counter        = 0;
-  reload_value   = 0;
-  ctrl.prescaler = F_1;
-}
+Timer::Timer() { ctrl.prescaler = F_1; }
 void Timer::reload_counter() { counter = reload_value; }
 
 void Timer::tick(const u64 cycles) {

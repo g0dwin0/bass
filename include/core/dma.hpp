@@ -59,8 +59,6 @@ union DMACNT_H {
   };
 };
 
-static u8 dma_ctx_id;
-
 struct DMAContext {
   u8 id            = 0;
   Bus* bus         = nullptr;
@@ -76,8 +74,7 @@ struct DMAContext {
   DMACNT_L dmacnt_l = {};
   DMACNT_H dmacnt_h = {};
 
-  DMAContext(Bus* bus_ptr) : id(dma_ctx_id++), bus(bus_ptr) {
-    assert(bus != nullptr);
+  DMAContext(Bus& owner, u8 channel) : id(channel), bus(&owner) {
     assert(id < 4);
   };
 

@@ -272,7 +272,7 @@ void Frontend::show_dma_info() {
 
   if (ImGui::Button("SHOW DMA CHANNELS")) {
     for (auto& ch : agb->dma_channels) {
-      fmt::println("ID: {}", ch->id);
+      fmt::println("ID: {}", ch.id);
     }
   }
   ImGui::End();

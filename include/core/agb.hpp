@@ -16,7 +16,7 @@ struct AGB {
 
   // Stopwatch stopwatch;
 
-  std::array<std::shared_ptr<DMAContext>, 4> dma_channels;
+  std::array<DMAContext, 4> dma_channels = {{{bus, 0}, {bus, 1}, {bus, 2}, {bus, 3}}};
   std::array<Timer, 4> timers;
 
   std::atomic<bool> active = true;
@@ -29,5 +29,5 @@ struct AGB {
   void system_loop();
   void step();
 
-  bool start_timing_cond_met(DMAContext* ch) const;
+  bool start_timing_cond_met(const DMAContext& ch) const;
 };

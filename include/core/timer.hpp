@@ -28,7 +28,7 @@ struct Timer {
 
   Bus* bus = nullptr;
 
-  u8 id;
+  u8 id = 0;
 
   u16 counter      = 0;
   u16 reload_value = 0;

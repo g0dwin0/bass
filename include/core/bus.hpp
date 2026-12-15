@@ -77,7 +77,7 @@ struct Bus {
   ARM7TDMI* cpu = nullptr;
   Pak* pak      = nullptr;
   PPU* ppu      = nullptr;
-  std::shared_ptr<DMAContext> ch0, ch1, ch2, ch3;
+  DMAContext *ch0 = nullptr, *ch1 = nullptr, *ch2 = nullptr, *ch3 = nullptr;
   Timer *tm0, *tm1, *tm2, *tm3 = nullptr;
   std::array<Timer, 4>* timers;
   APU* apu = nullptr;

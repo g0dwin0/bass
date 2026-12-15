@@ -19,14 +19,14 @@ AGB::AGB() {
   pak.flash_controller.SRAM = &pak.SRAM;
 
   for (u8 i = 0; i < 4; i++) {
-    dma_channels[i] = std::make_shared<DMAContext>(&bus);
+    timers[i].id = i;
     timers[i].bus   = &bus;
   }
 
-  bus.ch0 = dma_channels[0];
-  bus.ch1 = dma_channels[1];
-  bus.ch2 = dma_channels[2];
-  bus.ch3 = dma_channels[3];
+  bus.ch0 = &dma_channels[0];
+  bus.ch1 = &dma_channels[1];
+  bus.ch2 = &dma_channels[2];
+  bus.ch3 = &dma_channels[3];
 
   // TODO: we already have access to the timer array, are the extra ones necessary?
   bus.tm0    = &timers[0];
@@ -40,19 +40,19 @@ AGB::AGB() {
 }
 
 void AGB::check_for_dma() {
-  for (const auto& ch : dma_channels) {
-    // if(ch->id == 0) fmt::println("ch: {}", ch->id);
-    if (ch->enabled() && start_timing_cond_met(ch.get())) ch->process();
+  for (auto& ch : dma_channels) {
+    // if(ch.id == 0) fmt::println("ch: {}", ch.id);
+    if (ch.enabled() && start_timing_cond_met(ch)) ch.process();
   }
 };
 
-bool AGB::start_timing_cond_met(DMAContext* ch) const {
-  switch (ch->dmacnt_h.start_timing) {
+bool AGB::start_timing_cond_met(const DMAContext& ch) const {
+  switch (ch.dmacnt_h.start_timing) {
     case DMA_START_TIMING::IMMEDIATELY: return true;
     case DMA_START_TIMING::VBLANK: return ppu.display_fields.DISPSTAT.VBLANK_FLAG;
     case DMA_START_TIMING::HBLANK: return ppu.display_fields.DISPSTAT.HBLANK_FLAG;
     case DMA_START_TIMING::SPECIAL: {
-      switch (ch->id) {
+      switch (ch.id) {
         case 0: return false;
         case 1: return false;
         case 2: return false;
