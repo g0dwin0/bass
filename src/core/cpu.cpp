@@ -231,7 +231,7 @@ bool ARM7TDMI::check_condition(Condition cond) const {
     }
   }
 
-  assert(0);
+  std::abort();
 }
 
 void ARM7TDMI::print_registers() const {

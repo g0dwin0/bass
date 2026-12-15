@@ -1,6 +1,6 @@
 #include "agb.hpp"
 
-#include <cassert>
+#include <cstdlib>
 
 #include "../../include/core/flash.hpp"
 #include "bus.hpp"
@@ -57,10 +57,10 @@ bool AGB::start_timing_cond_met(DMAContext* ch) const {
         case 1: return false;
         case 2: return false;
         case 3: return false;
-        default: assert(0);
+        default: std::abort();
       }
     }
-    default: assert(0);
+    default: std::abort();
   }
 }
 

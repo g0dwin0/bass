@@ -2,6 +2,7 @@
 
 #include <execinfo.h>
 
+#include <cstdlib>
 #include <iostream>
 
 #include "common/align.hpp"
@@ -1792,6 +1793,6 @@ u8 Bus::get_rom_cycles_by_waitstate(const ACCESS_TYPE access_type, const WAITSTA
     default: assert(0);
   }
 
-  assert(0);
+  std::abort();
 }
 u8 Bus::get_wram_waitstates() const { return (15 - system_control.wait_control_wram); }

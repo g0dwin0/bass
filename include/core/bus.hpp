@@ -95,8 +95,8 @@ struct Bus {
   [[nodiscard]] u8 io_read(u32 address);
   void io_write(u32 address, u8 value);
 
-  u8 get_rom_cycles_by_waitstate(ACCESS_TYPE access_type, WAITSTATE ws);
-  u8 get_wram_waitstates();
+  u8 get_rom_cycles_by_waitstate(ACCESS_TYPE access_type, WAITSTATE ws) const;
+  u8 get_wram_waitstates() const;
 
   enum MAPPING_MODE : u8 { ONE_DIMENSIONAL = 1, TWO_DIMENSIONAL = 0 };
 
