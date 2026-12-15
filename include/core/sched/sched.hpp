@@ -12,7 +12,7 @@ class Scheduler {
   enum class EventType { VBLANK, HBLANK_START, HBLANK_END };
 
   void schedule(EventType type, u64 when);
-  void step(AGB& agb);
+  bool step(AGB& agb);
 
  private:
   struct Event {

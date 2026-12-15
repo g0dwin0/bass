@@ -32,6 +32,9 @@ AGB::AGB() {
   bus.tm2    = &timers[2];
   bus.tm3    = &timers[3];
   bus.timers = &timers;
+
+  scheduler.schedule(Scheduler::EventType::HBLANK_START, 1006);
+  scheduler.schedule(Scheduler::EventType::VBLANK, 197120);
 }
 
 void AGB::check_for_dma() {
@@ -58,21 +61,12 @@ bool AGB::start_timing_cond_met(const DMAContext& ch) const {
   }
 }
 
-void AGB::system_loop() {
-  scheduler.schedule(Scheduler::EventType::HBLANK_START, 1006);
-  scheduler.schedule(Scheduler::EventType::VBLANK, 197120);
-
-  while (active) {
-    cpu.step();
-
-    check_for_dma();
-    scheduler.step(*this);
-  }
+void AGB::run_frame() {
+  while (!step()) {}
 }
 
-void AGB::step() {
+bool AGB::step() {
   cpu.step();
-
-  scheduler.step(*this);
   check_for_dma();
+  return scheduler.step(*this);
 }

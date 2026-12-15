@@ -20,16 +20,15 @@ int main(int argc, char** argv) try {
   auto file    = read_file(filename, sizeof(agb.pak.info.header_bytes), MAX_ROM_SIZE);
   agb.pak.load_data(file);
   Frontend f{&agb};
-  std::thread system = std::thread(&AGB::system_loop, &agb);
 
   while (f.state.running) {
     f.handle_events();
+    if (!f.state.running) break;
+    agb.run_frame();
     f.render_frame();
   }
   f.shutdown();
 
-  agb.active = false;
-  system.join();
   agb.pak.save();
 
   return 0;

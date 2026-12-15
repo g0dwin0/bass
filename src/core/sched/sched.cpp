@@ -5,7 +5,8 @@
 
 void Scheduler::schedule(EventType e, u64 when) { event_queue.push({e, when}); }
 
-void Scheduler::step(AGB& agb) {
+bool Scheduler::step(AGB& agb) {
+  bool frame_ready = false;
   while (!event_queue.empty() && agb.bus.cycles_elapsed >= event_queue.top().timestamp) {
     const auto [type, timestamp] = event_queue.top();
     event_queue.pop();
@@ -13,6 +14,7 @@ void Scheduler::step(AGB& agb) {
       case EventType::VBLANK: {
         agb.ppu.display_fields.DISPSTAT.set_vblank();
         agb.ppu.db.swap_buffers();
+        frame_ready = true;
         agb.ppu.reset_sprite_layer();
 
         if (agb.ppu.display_fields.DISPSTAT.VBLANK_IRQ_ENABLE) {
@@ -63,4 +65,5 @@ void Scheduler::step(AGB& agb) {
       default: assert(0);
     }
   }
+  return frame_ready;
 }

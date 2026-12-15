@@ -20,7 +20,7 @@ struct State {
   std::array<SDL_Texture*, 4> background_affine_textures{};
 
   const bool* keyboard_state = SDL_GetKeyboardState(nullptr);
-  std::atomic<bool> running  = true;
+  bool running               = true;
 
   bool memory_viewer_open   = true;
   bool cpu_info_open        = true;
@@ -67,8 +67,7 @@ struct Frontend {
   SDL_Window* window;
   SDL_Renderer* renderer;
   State state;
-  AGB* agb = nullptr;
-  std::thread sdlThread;
+  AGB* agb                = nullptr;
   SDL_AudioStream* stream = nullptr;
   SDL_FRect rect{0, 0, 240, 160};
 

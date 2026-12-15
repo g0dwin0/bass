@@ -20,13 +20,11 @@ struct AGB {
   };
   std::array<Timer, 4> timers;
 
-  std::atomic<bool> active = true;
-
   AGB();
 
   void check_for_dma();
-  void system_loop();
-  void step();
+  void run_frame();
+  bool step();
 
   bool start_timing_cond_met(const DMAContext& ch) const;
 };

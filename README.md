@@ -22,6 +22,8 @@ cmake --build --preset release
 ./build/release/bass --file "/path/to/demo.gba"
 ```
 
+The main thread polls input, runs the emulator until VBlank, then renders the completed frame and debugger views.
+
 ## Controls
 
 | GBA | Keyboard |
@@ -48,7 +50,6 @@ The [CPU reference run](docs/accuracy.md) matched 2,089,999 of 2,250,000 cases. 
 ## Limitations
 
 - Audio output is disabled. Alpha blending, mosaic and some display modes are unfinished.
-- The frontend shares emulator state across threads. Input, debugging and rendering can race with emulation.
 - Saves use `saves/<game code>.sav` in the working directory. EEPROM support is limited to 8 KiB saves. Keep backups when trying a new ROM.
 
 ## References
