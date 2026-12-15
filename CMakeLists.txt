@@ -16,20 +16,20 @@ add_custom_target(version
 add_dependencies(${PROJECT_NAME} version)
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 
-if (APPLE)
+if (UNIX)
     target_compile_options(${PROJECT_NAME} PRIVATE
             -g -std=c++23 -Werror -Wextra -Wall -Wconversion
-            -fconstexpr-depth=999999999 -Wno-sign-conversion
-            -Wno-implicit-int-conversion -Wno-implicit-int-float-conversion
-            -Wno-shorten-64-to-32 -Wno-float-conversion
+            -fconstexpr-depth=999999999 -Wno-sign-conversion -Wno-float-conversion
     )
-elseif (UNIX)
-    target_compile_options(${PROJECT_NAME} PRIVATE
-            -g -std=c++23 -rdynamic -Werror -Wextra -Wall -Wconversion
-            -fconstexpr-depth=999999999 -Wno-sign-conversion
-            -Wno-implicit-int-conversion -Wno-implicit-int-float-conversion
-            -Wno-shorten-64-to-32 -Wno-float-conversion
-    )
+    if (CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang)$")
+        target_compile_options(${PROJECT_NAME} PRIVATE
+                -Wno-implicit-int-conversion -Wno-implicit-int-float-conversion
+                -Wno-shorten-64-to-32
+        )
+    endif ()
+    if (NOT APPLE)
+        target_link_options(${PROJECT_NAME} PRIVATE -rdynamic)
+    endif ()
 elseif (WIN32)
     target_compile_options(${PROJECT_NAME} PRIVATE
             /utf-8 /std:c++23 /SUBSYSTEM:WINDOWS
