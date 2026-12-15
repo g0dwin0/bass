@@ -8,6 +8,8 @@ Bass is a Game Boy Advance emulator written in C++23. It interprets ARM and THUM
 
 These screenshots are from earlier builds. The numbers in the window titles are not benchmark results.
 
+[CPU benchmark](docs/performance.md)
+
 ## Build and run
 
 Use CMake 3.28 or newer, Ninja, a C++23 compiler and the SDL3 platform dependencies. CMake downloads pinned versions of SDL3, Dear ImGui and spdlog. The [Linux build workflow](.github/workflows/build.yml) lists the Ubuntu packages.

@@ -137,3 +137,6 @@ target_include_directories(bass-sst PRIVATE include include/core lib)
 target_link_libraries(bass-sst PRIVATE SDL3::SDL3 spdlog)
 add_dependencies(bass-tests bass-sst)
 add_test(NAME cpu.single_step COMMAND bass-sst "${BASS_SST_DIR}")
+
+add_executable(bass-bench EXCLUDE_FROM_ALL benchmarks/dispatch.cpp)
+target_link_libraries(bass-bench PRIVATE bass-core bass-options)
