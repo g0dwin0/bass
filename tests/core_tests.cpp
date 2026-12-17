@@ -16,6 +16,9 @@ void expect_failure(auto operation) {
   throw std::runtime_error("Expected operation to fail");
 }
 
+static_assert(sizeof(ScreenBlockEntryMode0) == 2);
+static_assert(sizeof(PPU::OAM_Entry) == 8);
+
 void check_core() {
   AGB agb{};
   std::vector<u8> rom(191);
@@ -40,7 +43,11 @@ void check_core() {
   if (eeprom.back() != 0x0123456789ABCDEF) throw std::runtime_error("EEPROM restore failed");
 
   const std::string path = "saves/TEST.sav";
-  const auto original    = read_file(path, 8192, 8192);
+  const auto first       = read_file(path, 8192, 8192);
+  eeprom.front()         = 1;
+  agb.pak.save();
+  const auto original = read_file(path, 8192, 8192);
+  if (original == first) throw std::runtime_error("Existing save was not replaced");
   std::ofstream(path + ".tmp").put('x');
   eeprom.back() = 0;
   expect_failure([&] { agb.pak.save(); });

@@ -2,6 +2,10 @@
 
 #include <regex>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "common.hpp"
 #include "flash.hpp"
 
@@ -91,6 +95,16 @@ void Pak::save() {
   std::filesystem::create_directories(save_path.parent_path());
   auto temp = save_path;
   temp += ".tmp";
+#ifdef _WIN32
+  const auto file = CreateFileW(temp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (file == INVALID_HANDLE_VALUE) throw std::runtime_error("Cannot create " + temp.string());
+  DWORD written       = 0;
+  const bool complete = WriteFile(file, save_bytes().data(), static_cast<DWORD>(save_size), &written, nullptr) && written == save_size;
+  if (!CloseHandle(file) || !complete || !MoveFileExW(temp.c_str(), save_path.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+    DeleteFileW(temp.c_str());
+    throw std::runtime_error("Cannot write " + save_path.string());
+  }
+#else
   std::ofstream out(temp, std::ios::binary | std::ios::noreplace);
   if (!out) throw std::runtime_error("Cannot create " + temp.string());
   try {
@@ -105,4 +119,5 @@ void Pak::save() {
     std::filesystem::remove(temp, ignored);
     throw;
   }
+#endif
 }
