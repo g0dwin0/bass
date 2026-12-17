@@ -10,7 +10,26 @@ These screenshots are from earlier builds. The numbers in the window titles are 
 
 [CPU benchmark](docs/performance.md)
 
-## Build and run
+## Windows x64
+
+Download `bass-windows-x64` from the artifacts of a successful [Build run](https://github.com/g0dwin0/bass/actions/workflows/build.yml). Extract the archive and open PowerShell in that directory. Supply your own BIOS and ROM.
+
+```powershell
+.\bass.exe --bios "C:\GBA\bios.bin" --file "C:\GBA\demo.gba"
+```
+
+The Windows build links SDL3 and the MinGW runtimes statically. Save files go in `saves` under the current working directory.
+
+To build from source, open the [MSYS2](https://www.msys2.org/) **UCRT64** terminal and run these commands from the repository root.
+
+```sh
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja}
+cmake --preset release
+cmake --build --preset release
+./build/release/bass.exe --help
+```
+
+## Linux build
 
 Use CMake 3.28 or newer, Ninja, a C++23 compiler and the SDL3 platform dependencies. CMake downloads pinned versions of SDL3, Dear ImGui and spdlog. The [Linux build workflow](.github/workflows/build.yml) lists the Ubuntu packages.
 

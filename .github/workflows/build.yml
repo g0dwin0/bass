@@ -19,3 +19,39 @@ jobs:
       - run: ./build/release/bass --help
       - run: cmake --build build/release --target bass-timer-tests bass-core-tests --parallel 2
       - run: ctest --preset tests -R '^(hardware|core)\.'
+
+  windows:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - run: cmake --preset release
+      - run: cmake --build build/release --target bass bass-timer-tests bass-core-tests --parallel 2
+      - run: ctest --preset tests -R '^(hardware|core)\.'
+      - name: Package Windows x64
+        run: |
+          mkdir -p dist/licenses
+          cp build/release/bass.exe LICENSE README.md dist/
+          cp build/release/_deps/sdl-src/LICENSE.txt dist/licenses/SDL3.txt
+          cp build/release/_deps/imgui-src/LICENSE.txt dist/licenses/ImGui.txt
+          cp build/release/_deps/spdlog-src/LICENSE dist/licenses/spdlog.txt
+          cp build/release/_deps/spdlog-src/include/spdlog/fmt/bundled/fmt.license.rst dist/licenses/fmt.txt
+          sed '/^#pragma once/,$d' lib/cli11/CLI11.hpp > dist/licenses/CLI11.txt
+      - name: Check standalone executable
+        shell: pwsh
+        run: .\dist\bass.exe --help
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: bass-windows-x64
+          path: dist/
+          if-no-files-found: error
