@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(bass CXX)
+project(bass C CXX)
 set(CMAKE_CXX_STANDARD 23)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
