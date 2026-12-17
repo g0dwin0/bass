@@ -10,9 +10,16 @@ These screenshots are from earlier builds. The numbers in the window titles are 
 
 [CPU benchmark](docs/performance.md)
 
+## Downloads
+
+The [nightly prerelease](https://github.com/g0dwin0/bass/releases/tag/nightly) updates after each push to `master` that passes both builds and their tests.
+
+- [Windows x64](https://github.com/g0dwin0/bass/releases/download/nightly/bass-windows-x64.zip)
+- [Linux x64](https://github.com/g0dwin0/bass/releases/download/nightly/bass-linux-x64.tar.gz) (built on Ubuntu 24.04)
+
 ## Windows x64
 
-Download `bass-windows-x64` from the artifacts of a successful [Build run](https://github.com/g0dwin0/bass/actions/workflows/build.yml). Extract the archive and open PowerShell in that directory. Supply your own BIOS and ROM.
+Extract the Windows archive and open PowerShell in that directory. Supply your own BIOS and ROM.
 
 ```powershell
 .\bass.exe --bios "C:\GBA\bios.bin" --file "C:\GBA\demo.gba"

@@ -14,11 +14,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev
-      - run: cmake --preset release
+      - run: cmake --preset release -DSDL_SHARED=OFF
       - run: cmake --build --preset release --parallel 2
       - run: ./build/release/bass --help
       - run: cmake --build build/release --target bass-timer-tests bass-core-tests --parallel 2
       - run: ctest --preset tests -R '^(hardware|core)\.'
+      - name: Package Linux x64
+        run: |
+          bash .github/package.sh build/release/bass
+          strip --strip-debug dist/bass
+          ./dist/bass --help
+          tar -czf bass-linux-x64.tar.gz -C dist .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: bass-linux-x64
+          path: bass-linux-x64.tar.gz
+          if-no-files-found: error
 
   windows:
     runs-on: windows-2025
@@ -39,14 +50,7 @@ jobs:
       - run: cmake --build build/release --target bass bass-timer-tests bass-core-tests --parallel 2
       - run: ctest --preset tests -R '^(hardware|core)\.'
       - name: Package Windows x64
-        run: |
-          mkdir -p dist/licenses
-          cp build/release/bass.exe LICENSE README.md dist/
-          cp build/release/_deps/sdl-src/LICENSE.txt dist/licenses/SDL3.txt
-          cp build/release/_deps/imgui-src/LICENSE.txt dist/licenses/ImGui.txt
-          cp build/release/_deps/spdlog-src/LICENSE dist/licenses/spdlog.txt
-          cp build/release/_deps/spdlog-src/include/spdlog/fmt/bundled/fmt.license.rst dist/licenses/fmt.txt
-          sed '/^#pragma once/,$d' lib/cli11/CLI11.hpp > dist/licenses/CLI11.txt
+        run: bash .github/package.sh build/release/bass.exe
       - name: Check standalone executable
         shell: pwsh
         run: .\dist\bass.exe --help
@@ -55,3 +59,45 @@ jobs:
           name: bass-windows-x64
           path: dist/
           if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [release, windows]
+    runs-on: ubuntu-24.04
+    concurrency: bass-nightly
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Update nightly prerelease
+        run: |
+          repo="repos/$GH_REPO"
+          tag=$(gh api "$repo/git/matching-refs/tags/nightly" --jq '.[] | select(.ref == "refs/tags/nightly") | .object.sha')
+          if [[ -n "$tag" ]]; then
+            status=$(gh api "$repo/compare/$tag...$GITHUB_SHA" --jq .status)
+            if [[ "$status" == behind ]]; then
+              echo "A newer build is already published."
+              exit 0
+            elif [[ "$status" == diverged ]]; then
+              head=$(gh api "$repo/git/ref/heads/master" --jq .object.sha)
+              [[ "$head" == "$GITHUB_SHA" ]] || exit 0
+            fi
+          fi
+
+          gh run download "$GITHUB_RUN_ID" -n bass-linux-x64
+          gh run download "$GITHUB_RUN_ID" -n bass-windows-x64 -D windows
+          (cd windows && zip -r ../bass-windows-x64.zip .)
+          assets=(bass-linux-x64.tar.gz bass-windows-x64.zip)
+          notes="Built from [$GITHUB_SHA]($GITHUB_SERVER_URL/$GH_REPO/commit/$GITHUB_SHA)."
+
+          if gh release view nightly > /dev/null; then
+            gh release upload nightly --clobber "${assets[@]}"
+            gh api --method PATCH "$repo/git/refs/tags/nightly" -f sha="$GITHUB_SHA" -F force=true --silent
+            gh release edit nightly --prerelease --notes "$notes"
+          else
+            gh release create nightly --target "$GITHUB_SHA" --prerelease \
+              --title "Nightly" --notes "$notes" "${assets[@]}"
+          fi
