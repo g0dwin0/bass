@@ -1,7 +1,7 @@
 #pragma once
 
 #include "common/defs.hpp"
-enum ALIGN_TO { HALFWORD, WORD };
+enum class ALIGN_TO { HALFWORD, WORD };
 
 enum PRESCALER_SEL : u8 { F_1, F_64, F_256, F_1024 };
 

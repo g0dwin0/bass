@@ -654,7 +654,7 @@ void ARM_HALFWORD_LOAD_STORE(ARM7TDMI* cpu, u32 x) {
 
     // writeback logic
     if (Rd == 15) {
-      cpu->regs.r[15] = align(cpu->regs.r[15], cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? HALFWORD : WORD);
+      cpu->regs.r[15] = align(cpu->regs.r[15], cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? ALIGN_TO::HALFWORD : ALIGN_TO::WORD);
       cpu->flush_pipeline();
     }
 
@@ -709,7 +709,7 @@ void ARM_HALFWORD_LOAD_STORE(ARM7TDMI* cpu, u32 x) {
 
       // If we wrote to R15, we need to flush, as the pipeline is now invalid.
       if (Rn == 15) {
-        cpu->regs.r[15] = align(writeback_addr, cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? HALFWORD : WORD);
+        cpu->regs.r[15] = align(writeback_addr, cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? ALIGN_TO::HALFWORD : ALIGN_TO::WORD);
         cpu->flush_pipeline();
       }
     }
@@ -1779,7 +1779,7 @@ void single_data_transfer_writeback_str(ARM7TDMI* cpu, u8 Rn, u32 address, u8 ad
 
     // If we wrote to R15, we need to flush, as the pipeline is now invalid.
     if (Rn == 15) {
-      cpu->regs.r[15] = align(writeback_addr, cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? HALFWORD : WORD);
+      cpu->regs.r[15] = align(writeback_addr, cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? ALIGN_TO::HALFWORD : ALIGN_TO::WORD);
       cpu->flush_pipeline();
     }
   }
@@ -1793,7 +1793,7 @@ void single_data_transfer_writeback_ldr(ARM7TDMI* cpu, u8 Rd, u8 Rn, u32 address
   // REFACTOR: i do believe that handling things like alignment are better handled on the side of the bus, not the instruction
 
   if (Rd == 15) {
-    cpu->regs.r[15] = align(cpu->regs.r[15], cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? HALFWORD : WORD);
+    cpu->regs.r[15] = align(cpu->regs.r[15], cpu->regs.CPSR.STATE_BIT == THUMB_MODE ? ALIGN_TO::HALFWORD : ALIGN_TO::WORD);
     cpu->flush_pipeline();
   }
 

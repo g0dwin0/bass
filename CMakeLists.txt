@@ -9,13 +9,13 @@ target_include_directories(bass-core PUBLIC include include/core lib)
 add_executable(bass src/main.cpp src/frontend/window.cpp)
 add_library(bass-options INTERFACE)
 
-add_custom_target(version
+add_custom_target(bass-version
         ${CMAKE_COMMAND} -D SRC=${CMAKE_SOURCE_DIR}/include/core/version.h.in
         -D DST=${CMAKE_CURRENT_BINARY_DIR}/generated/core/version.h
         -P ${CMAKE_SOURCE_DIR}/GenerateVersion.cmake
 )
 
-add_dependencies(${PROJECT_NAME} version)
+add_dependencies(${PROJECT_NAME} bass-version)
 target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 
@@ -33,18 +33,22 @@ if (UNIX)
     if (NOT APPLE)
         target_link_options(${PROJECT_NAME} PRIVATE -rdynamic)
     endif ()
-elseif (WIN32)
-    target_compile_options(bass-options INTERFACE
-            /utf-8 /std:c++23 /SUBSYSTEM:WINDOWS
-    )
+elseif (MINGW)
+    target_compile_options(bass-options INTERFACE -mno-ms-bitfields)
+    target_link_options(bass-options INTERFACE -static -Wl,--stack,16777216)
+elseif (MSVC)
+    target_compile_options(bass-options INTERFACE /utf-8)
 endif ()
 
 
 
 if (NOT SDL3_FOUND)
     include(FetchContent)
-    set(SDL_STATIC TRUE CACHE BOOL "Build SDL shared lib")
-    set(SDL_SHARED TRUE CACHE BOOL "Build SDL static lib")
+    set(SDL_STATIC ON CACHE BOOL "Build SDL static library")
+    if (MINGW)
+        set(SDL_SHARED OFF CACHE BOOL "Build SDL shared library")
+        set(SDL_HIDAPI_LIBUSB OFF CACHE BOOL "Use libusb for SDL joysticks")
+    endif()
     FetchContent_Declare(
             SDL
             URL https://codeload.github.com/libsdl-org/SDL/tar.gz/b3280307b6e1feaf0a0759c9c9e963dc795fb2eb
@@ -120,6 +124,9 @@ set(CMAKE_SHARED_LINKER_FLAGS_RELWITHASSERTS "${CMAKE_SHARED_LINKER_FLAGS_RELEAS
 
 target_link_libraries(bass-core PUBLIC SDL3::SDL3 spdlog PRIVATE bass-options)
 target_link_libraries(bass PRIVATE bass-core imgui bass-options)
+if (MINGW)
+    target_link_libraries(imgui PUBLIC SDL3::SDL3 imm32 dwmapi)
+endif()
 
 enable_testing()
 add_custom_target(bass-tests)
@@ -135,6 +142,9 @@ add_executable(bass-sst EXCLUDE_FROM_ALL tests/sst_tests.cpp ${CORE_SOURCES})
 target_compile_definitions(bass-sst PRIVATE SST_TEST_MODE)
 target_include_directories(bass-sst PRIVATE include include/core lib)
 target_link_libraries(bass-sst PRIVATE SDL3::SDL3 spdlog)
+if (MINGW)
+    target_link_libraries(bass-sst PRIVATE bass-options)
+endif()
 add_dependencies(bass-tests bass-sst)
 add_test(NAME cpu.single_step COMMAND bass-sst "${BASS_SST_DIR}")
 

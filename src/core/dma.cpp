@@ -52,8 +52,8 @@ void DMAContext::transfer16(u32 _src, u32 _dst, u32 word_count) {
 
   u16 value = 0;
 
-  internal_src = align(_src, HALFWORD);
-  internal_dst = align(_dst, HALFWORD);
+  internal_src = align(_src, ALIGN_TO::HALFWORD);
+  internal_dst = align(_dst, ALIGN_TO::HALFWORD);
 
   auto access_type = ACCESS_TYPE::NON_SEQUENTIAL;
 
@@ -105,8 +105,8 @@ void DMAContext::transfer32(u32 _src, u32 _dst, u32 word_count) {
 
   // if(id == 0) fmt::println("d{:#010x}", internal_src & DMA_SRC_MASK[id]);
 
-  internal_src = align(_src, WORD);
-  internal_dst = align(_dst, WORD);
+  internal_src = align(_src, ALIGN_TO::WORD);
+  internal_dst = align(_dst, ALIGN_TO::WORD);
 
   u32 value = 0;
 

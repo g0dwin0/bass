@@ -1,7 +1,5 @@
 #include "bus.hpp"
 
-#include <execinfo.h>
-
 #include <cstdlib>
 #include <iostream>
 
@@ -137,7 +135,7 @@ u16 Bus::read16(u32 address, ACCESS_TYPE access_type) {
 
   // (void)(word_alignment_offset);
 
-  address = align(address, HALFWORD);
+  address = align(address, ALIGN_TO::HALFWORD);
 
 #ifdef SST_TEST_MODE
   return sst_access(address, 2);
@@ -277,7 +275,7 @@ u32 Bus::read32(u32 address, [[gnu::unused]] ACCESS_TYPE access_type) {
   // Scheduler::step(1);
   u32 _address = address;
   (void)_address;
-  address = align(address, WORD);
+  address = align(address, ALIGN_TO::WORD);
 
 #ifdef SST_TEST_MODE
   return sst_access(address, 4);
@@ -461,7 +459,7 @@ void Bus::write8(u32 address, u8 value) {
 void Bus::write16(u32 address, u16 value) {
   u32 _address = address;
   (void)_address;
-  address = align(address, HALFWORD);
+  address = align(address, ALIGN_TO::HALFWORD);
   cycles_elapsed += 1;
   tick_timers(1);
 #ifdef SST_TEST_MODE
@@ -541,7 +539,7 @@ void Bus::write16(u32 address, u16 value) {
 void Bus::write32(u32 address, u32 value) {
   u32 _address = address;
   (void)_address;
-  address = align(address, WORD);
+  address = align(address, ALIGN_TO::WORD);
   cycles_elapsed += 1;
   tick_timers(1);
 
